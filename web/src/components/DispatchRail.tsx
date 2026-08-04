@@ -16,6 +16,7 @@ import type { Activity, ActivityKind, AgentState } from '../types';
 import { StatusDot } from './StatusDot';
 import { useTasks } from '../hooks/useTasks';
 import { useDag } from '../hooks/useDag';
+import EvolutionPanel from './EvolutionPanel';
 
 interface DispatchRailProps {
   open: boolean;
@@ -81,6 +82,10 @@ export default function DispatchRail({ open, agents, activities, processing, onC
       </div>
 
       <div className="rail-scroll">
+        <div className="rail-section rail-section--evolution">
+          <EvolutionPanel />
+        </div>
+
         <div className="rail-section">
           <div className="rail-label">主脑</div>
           <div className="brain-node">

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { MAIN_AGENT_ID } from 'sema-core/types';
 import { AgentConfigInput, AgentSnapshot, MCPServerInput, ServerEvent, SessionAdapter, SessionInfo, TaskInfo } from './types.js';
 import { loadModelSettings, ModelSettings, toModelId } from './modelSettings.js';
+import { getPromptRegistry } from './evolution/PromptRegistry.js';
 
 /**
  * sema-core 真机适配器。
@@ -32,10 +33,10 @@ export class CoreAdapter implements SessionAdapter {
     const adapter = new CoreAdapter();
     const mod = await import('sema-core');
     const SemaCore = mod.SemaCore;
+    const mainBrainPrompt = await getPromptRegistry().getMainBrainPrompt();
     const core = new SemaCore({
       workingDir: path.resolve(workingDir),
-      systemPrompt:
-        '你是 Sema AI 中台的主脑 Agent。你的职责是理解用户意图、拆解任务，并通过 sub_agent 工具把任务派发给合适的业务 Agent：dev-agent（研发）、data-agent（数据分析）、wiki-agent（知识库）。不要亲自执行本应由业务 Agent 完成的调研、分析或写代码任务；业务 Agent 返回结果后，你负责汇总并以简洁、结构化的方式回答用户。对于预计耗时较长的任务，应使用 background: true 启动后台任务，并告知用户任务已启动。',
+      systemPrompt: mainBrainPrompt,
       systemPromptMode: 'append',
     });
     adapter.core = core;

@@ -6,3 +6,4 @@ dist/
 *.tsbuildinfo
 server/model-config.json
 server/.sema/
+server/runtime/

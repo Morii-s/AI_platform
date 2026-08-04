@@ -11,6 +11,7 @@ import { ClientEvent, ServerEvent, SessionAdapter } from './types.js';
 import { loadModelSettings, ModelSettings, saveModelSettings, toPublicModelSettings } from './modelSettings.js';
 import { AgentPool } from './agentPool.js';
 import { DagScheduler } from './dagScheduler.js';
+import { EvolutionManager } from './evolution/EvolutionManager.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 18788);
@@ -21,10 +22,12 @@ let adapter: SessionAdapter = USE_CORE
   : new DemoAdapter('session-001');
 const clients = new Set<WebSocket>();
 let detachAdapter: (() => void) | null = null;
+const evolution = new EvolutionManager();
 
 function attachAdapter(): void {
   detachAdapter?.();
   detachAdapter = adapter.attach(event => {
+    void evolution.recordServerEvent(event, adapter.sessionId);
     clients.forEach(ws => {
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(event));
     });
@@ -55,6 +58,51 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/agents') {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ agents: adapter.getAgents() }));
+    return;
+  }
+  if (url.pathname === '/api/evolution' && req.method === 'GET') {
+    try {
+      json(res, 200, await evolution.getSummary());
+    } catch (error) {
+      json(res, 500, { ok: false, error: error instanceof Error ? error.message : '进化信息读取失败' });
+    }
+    return;
+  }
+  if (url.pathname === '/api/evolution/run' && req.method === 'POST') {
+    try {
+      const result = await evolution.runReflection();
+      json(res, 200, { ok: true, ...result });
+    } catch (error) {
+      json(res, 500, { ok: false, error: error instanceof Error ? error.message : '进化反思失败' });
+    }
+    return;
+  }
+  if (url.pathname.startsWith('/api/evolution/proposals/') && req.method === 'POST') {
+    try {
+      const parts = url.pathname.split('/');
+      const proposalId = decodeURIComponent(parts[4] || '');
+      const action = parts[5];
+      if (!proposalId) throw new Error('缺少提案 ID');
+      if (action === 'apply') {
+        json(res, 200, { ok: true, proposal: await evolution.applyProposal(proposalId) });
+      } else if (action === 'reject') {
+        json(res, 200, { ok: true, proposal: await evolution.rejectProposal(proposalId) });
+      } else {
+        throw new Error('未知进化提案操作');
+      }
+    } catch (error) {
+      json(res, 400, { ok: false, error: error instanceof Error ? error.message : '进化提案操作失败' });
+    }
+    return;
+  }
+  if (url.pathname === '/api/evolution/rollback' && req.method === 'POST') {
+    try {
+      const raw = await readBody(req);
+      const body = raw ? JSON.parse(raw) : {};
+      json(res, 200, { ok: true, ...(await evolution.rollbackPrompt(body.version ? String(body.version) : undefined)) });
+    } catch (error) {
+      json(res, 400, { ok: false, error: error instanceof Error ? error.message : '主脑 prompt 回滚失败' });
+    }
     return;
   }
   if (url.pathname === '/api/sessions' && req.method === 'GET') {
@@ -306,9 +354,18 @@ wss.on('connection', ws => {
     } catch {
       return;
     }
-    if (event.type === 'message') adapter.sendMessage(event.content);
-    if (event.type === 'permission') adapter.respondPermission(event.requestId, event.selected);
-    if (event.type === 'stop') adapter.stop();
+    if (event.type === 'message') {
+      void evolution.recordClientEvent('message', { content: event.content }, adapter.sessionId);
+      adapter.sendMessage(event.content);
+    }
+    if (event.type === 'permission') {
+      void evolution.recordClientEvent('permission', { requestId: event.requestId, selected: event.selected }, adapter.sessionId);
+      adapter.respondPermission(event.requestId, event.selected);
+    }
+    if (event.type === 'stop') {
+      void evolution.recordClientEvent('stop', {}, adapter.sessionId);
+      adapter.stop();
+    }
     if (event.type === 'ping') ws.send(JSON.stringify({ type: 'pong' }));
   });
 
