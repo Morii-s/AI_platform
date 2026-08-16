@@ -41,12 +41,14 @@ export class DagScheduler {
   constructor(
     private readonly pool: AgentPool,
     private readonly defaultWorkingDir: string,
+    private readonly getPermissionLevel: () => string = () => 'Ask',
     private readonly concurrency = 3,
   ) {
     this.timer = setInterval(() => this.tick(), 300);
   }
 
   submit(goal: string, tasks: DagTaskInput[]): DagRun {
+    this.validateTasks(tasks);
     const id = `dag-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const run: DagRun = {
       id,
@@ -81,6 +83,10 @@ export class DagScheduler {
       if (task.status === 'running') {
         this.pool.stopTask(`${run.id}:${task.id}`);
         task.status = 'stopped';
+      }
+      if (task.status === 'registered') {
+        task.status = 'stopped';
+        task.finishedAt = Date.now();
       }
     }
     return true;
@@ -140,6 +146,7 @@ export class DagScheduler {
           prompt: DEFAULT_AGENT_PROMPTS[task.agent] || '你是业务 Agent。完成被分配的任务并给出简洁报告。',
         },
         prompt,
+        permissionLevel: this.getPermissionLevel(),
       });
       task.status = 'done';
       task.result = result;
@@ -157,5 +164,32 @@ export class DagScheduler {
     if (!run.tasks.every(task => TERMINAL.includes(task.status))) return;
     run.status = run.tasks.some(task => task.status === 'error') ? 'error' : 'done';
     run.completedAt = Date.now();
+  }
+
+  private validateTasks(tasks: DagTaskInput[]): void {
+    const ids = new Set<string>();
+    for (const task of tasks) {
+      if (!task.id || !task.agent || !task.prompt) throw new Error('每个 DAG 任务都需要 id、agent 和 prompt');
+      if (ids.has(task.id)) throw new Error(`DAG 任务 id 重复: ${task.id}`);
+      ids.add(task.id);
+    }
+    for (const task of tasks) {
+      for (const dependency of task.dependsOn || []) {
+        if (dependency === task.id) throw new Error(`DAG 任务不能依赖自身: ${task.id}`);
+        if (!ids.has(dependency)) throw new Error(`DAG 任务 ${task.id} 依赖不存在的任务: ${dependency}`);
+      }
+    }
+    const visiting = new Set<string>();
+    const visited = new Set<string>();
+    const byId = new Map(tasks.map(task => [task.id, task]));
+    const visit = (id: string): void => {
+      if (visiting.has(id)) throw new Error(`DAG 存在循环依赖: ${id}`);
+      if (visited.has(id)) return;
+      visiting.add(id);
+      for (const dependency of byId.get(id)?.dependsOn || []) visit(dependency);
+      visiting.delete(id);
+      visited.add(id);
+    };
+    tasks.forEach(task => visit(task.id));
   }
 }

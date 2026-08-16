@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Jarvis AI 中台架构</title>
+  <desc id="desc">浏览器控制台通过 HTTP 和 WebSocket 连接网关，由主脑 Agent 调度业务 Agent、AgentPool 和 DAG 调度器，底层运行 sema-core。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#07121e"/>
+      <stop offset="1" stop-color="#0d2433"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1">
+      <stop offset="0" stop-color="#43d8ff"/>
+      <stop offset="1" stop-color="#75e8d7"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".25"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#62d9ed"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif" fill="#eaf7ff">
+    <text x="56" y="62" font-size="28" font-weight="700">Jarvis / AI 中台</text>
+    <text x="56" y="91" font-size="15" fill="#8fb1c1">单窗口对话 · 主脑调度 · 可观测执行</text>
+
+    <g filter="url(#shadow)">
+      <rect x="52" y="170" width="190" height="120" rx="14" fill="#102b3e" stroke="#2d657b"/>
+      <text x="78" y="210" font-size="13" fill="#73e4fa" letter-spacing="2">CLIENT</text>
+      <text x="78" y="244" font-size="21" font-weight="650">React 控制台</text>
+      <text x="78" y="270" font-size="13" fill="#a9c6d3">聊天 / 设置 / 调度台</text>
+
+      <rect x="330" y="140" width="250" height="180" rx="14" fill="#12364a" stroke="#43d8ff" stroke-width="2"/>
+      <text x="358" y="182" font-size="13" fill="#73e4fa" letter-spacing="2">GATEWAY</text>
+      <text x="358" y="218" font-size="24" font-weight="700">Node + TypeScript</text>
+      <text x="358" y="250" font-size="14" fill="#b9d7e3">HTTP API · WebSocket</text>
+      <text x="358" y="277" font-size="14" fill="#b9d7e3">会话 / 权限 / MCP / 配置</text>
+
+      <rect x="676" y="128" width="224" height="108" rx="14" fill="#163c40" stroke="#6ee2d1"/>
+      <text x="704" y="168" font-size="13" fill="#86f2df" letter-spacing="2">ORCHESTRATOR</text>
+      <text x="704" y="202" font-size="22" font-weight="700">主脑 Agent</text>
+      <text x="704" y="224" font-size="13" fill="#b8d9d7">理解意图 · 拆解 · 汇总</text>
+
+      <rect x="676" y="274" width="224" height="108" rx="14" fill="#2e2d3d" stroke="#ffc061"/>
+      <text x="704" y="314" font-size="13" fill="#ffd38b" letter-spacing="2">EXECUTION</text>
+      <text x="704" y="348" font-size="22" font-weight="700">AgentPool + DAG</text>
+      <text x="704" y="370" font-size="13" fill="#d7c9b0">隔离工作区 · 依赖 · 并行</text>
+
+      <rect x="974" y="122" width="174" height="286" rx="14" fill="#102436" stroke="#345b73"/>
+      <text x="1002" y="163" font-size="13" fill="#73e4fa" letter-spacing="2">WORKERS</text>
+      <text x="1002" y="202" font-size="18" font-weight="650">dev-agent</text>
+      <text x="1002" y="240" font-size="18" font-weight="650">data-agent</text>
+      <text x="1002" y="278" font-size="18" font-weight="650">wiki-agent</text>
+      <path d="M1002 300 H1120" stroke="#31566a"/>
+      <text x="1002" y="336" font-size="14" fill="#a9c6d3">sema-core</text>
+      <text x="1002" y="362" font-size="14" fill="#a9c6d3">MCP / Skills / Tools</text>
+
+      <rect x="336" y="420" width="540" height="112" rx="14" fill="#0f2737" stroke="#31566a"/>
+      <text x="366" y="460" font-size="13" fill="#73e4fa" letter-spacing="2">STATE &amp; FEEDBACK</text>
+      <text x="366" y="493" font-size="16" fill="#c8e0ea">事件流 · 权限审批 · 后台任务 · 自演化提案</text>
+      <text x="366" y="518" font-size="13" fill="#88a9b8">所有执行状态实时回到同一个窗口</text>
+    </g>
+  </g>
+  <g fill="none" stroke="#62d9ed" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M242 230 H330"/>
+    <path d="M580 205 H676"/>
+    <path d="M788 236 V274"/>
+    <path d="M900 182 H974"/>
+    <path d="M900 328 H974"/>
+    <path d="M790 382 V420"/>
+    <path d="M620 420 V320"/>
+  </g>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif" font-size="12" fill="#8fb1c1">
+    <text x="260" y="218">HTTP / WS</text>
+    <text x="596" y="194">session</text>
+    <text x="812" y="260">dispatch</text>
+    <text x="915" y="170">tasks</text>
+    <text x="908" y="316">workers</text>
+    <text x="804" y="408">events</text>
+  </g>
+</svg>

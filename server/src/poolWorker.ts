@@ -11,6 +11,16 @@ const agent = JSON.parse(process.env.POOL_AGENT_JSON || '{}') as {
 };
 const prompt = process.env.POOL_PROMPT || '';
 const timeoutMs = Number(process.env.POOL_TIMEOUT_MS || 600_000);
+const permissionLevel = process.env.POOL_PERMISSION_LEVEL || 'Ask';
+
+function canAutoApprove(toolName: string): boolean {
+  if (permissionLevel === 'Bypass') return true;
+  if (permissionLevel === 'Ask') return false;
+  const normalized = toolName.toLowerCase();
+  const isEdit = /write|edit|patch|create|delete|move|rename/.test(normalized);
+  const isShell = /shell|terminal|command|exec|run/.test(normalized);
+  return permissionLevel === 'AutoRun' ? isEdit || isShell : isEdit;
+}
 
 async function run(): Promise<void> {
   const settings = loadModelSettings();
@@ -67,7 +77,7 @@ async function run(): Promise<void> {
     session.respondToToolPermission({
       toolId: data.toolId,
       toolName: data.toolName,
-      selected: 'agree',
+      selected: canAutoApprove(data.toolName) ? 'agree' : 'refuse',
     });
   });
 

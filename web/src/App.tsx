@@ -10,7 +10,7 @@ export default function App() {
   const [railOpen, setRailOpen] = useState(() => window.innerWidth > 1080);
 
   return (
-    <div className={`app${railOpen ? '' : ' rail-collapsed'}`}>
+    <div className={`app${railOpen ? '' : ' rail-collapsed'}${chat.processing ? ' is-processing' : ''}`}>
       {railOpen && (
         <button className="scrim" aria-label="关闭调度台" onClick={() => setRailOpen(false)} />
       )}

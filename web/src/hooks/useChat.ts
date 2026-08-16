@@ -26,11 +26,9 @@ export function useChat() {
   const [mode, setMode] = useState<'demo' | 'core' | 'unknown'>('unknown');
   const [sessionId, setSessionId] = useState('session-001');
   const wsRef = useRef<WebSocket | null>(null);
-  const messagesRef = useRef<ChatMessage[]>([]);
   const agentsRef = useRef<AgentState[]>(INITIAL_AGENTS);
   const sessionIdRef = useRef('session-001');
 
-  messagesRef.current = messages;
   agentsRef.current = agents;
 
   useEffect(() => {
@@ -64,8 +62,9 @@ export function useChat() {
   }, []);
 
   const ensureAssistant = useCallback((id: string, agentId: string, agentName: string): void => {
-    if (!messagesRef.current.some(m => m.id === id)) {
-      const message: ChatMessage = {
+    setMessages(prev => {
+      if (prev.some(message => message.id === id)) return prev;
+      return [...prev, {
         id,
         role: 'assistant',
         content: '',
@@ -73,9 +72,8 @@ export function useChat() {
         agentName,
         status: 'streaming',
         at: Date.now(),
-      };
-      setMessages(prev => [...prev, message]);
-    }
+      }];
+    });
   }, []);
 
   const handleEvent = useCallback((raw: string) => {

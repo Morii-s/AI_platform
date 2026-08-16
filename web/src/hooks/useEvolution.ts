@@ -51,6 +51,7 @@ export function useEvolution() {
   const [summary, setSummary] = useState<EvolutionSummary>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [running, setRunning] = useState(false);
+  const [actingId, setActingId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
   const reload = useCallback(async () => {
@@ -67,7 +68,6 @@ export function useEvolution() {
         proposals: data.proposals || [],
         versions: data.versions || [],
       });
-      setMessage('');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : '进化信息加载失败');
     } finally {
@@ -97,6 +97,7 @@ export function useEvolution() {
   }, [reload]);
 
   const act = useCallback(async (id: string, action: 'apply' | 'reject') => {
+    setActingId(id);
     setMessage('');
     try {
       const res = await fetch('/api/evolution/proposals/' + encodeURIComponent(id) + '/' + action, { method: 'POST' });
@@ -106,6 +107,8 @@ export function useEvolution() {
       await reload();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : '提案操作失败');
+    } finally {
+      setActingId(null);
     }
   }, [reload]);
 
@@ -126,6 +129,7 @@ export function useEvolution() {
     ...summary,
     loading,
     running,
+    actingId,
     message,
     reload,
     run,
