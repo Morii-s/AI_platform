@@ -39,21 +39,21 @@ export default function ChatWindow({
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el && (messages.length > 0 || permission || processing)) el.scrollTop = el.scrollHeight;
   }, [messages, permission, processing]);
 
   const statusText = status === 'connected' ? (processing ? '处理中' : '在线') : status === 'connecting' ? '连接中' : '已断开';
 
   return (
-    <main className="chat-shell">
+    <main className={`chat-shell${processing ? ' is-processing' : ''}`}>
       <header className="chat-head">
         <div className="chat-head-left">
           <button className="icon-btn menu-btn" onClick={onOpenSidebar} aria-label="打开侧栏">
             <IconMenu2 size={19} stroke={1.75} />
           </button>
           <div>
-            <div className="chat-title">单一对话窗口</div>
-            <div className="chat-sub">主脑 Agent · {sessionId} · {agents.length} 个业务 Agent</div>
+            <div className="chat-title">任务工作台</div>
+            <div className="chat-sub"><span className="live-mark" aria-hidden="true" />主脑在线 · {sessionId.slice(0, 12)} · {agents.length - 1} 个执行 Agent</div>
           </div>
         </div>
         <div className="chat-head-right">

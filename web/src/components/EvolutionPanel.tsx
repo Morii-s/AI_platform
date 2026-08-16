@@ -35,11 +35,11 @@ export default function EvolutionPanel() {
   const memoryLines = evolution.memory.split('\n').filter(line => line.trim().startsWith('- ')).length;
 
   return (
-    <div className="evolution-panel">
+    <div className={`evolution-panel${pending.length ? ' has-pending' : ''}`}>
       <div className="evo-head">
         <div>
-          <div className="evo-kicker">Self Evolution</div>
-          <div className="evo-title">主脑进化</div>
+          <div className="evo-kicker">Evolution ledger</div>
+          <div className="evo-title">进化审阅</div>
         </div>
         <button className="icon-btn" onClick={evolution.reload} aria-label="刷新进化信息" title="刷新进化信息" disabled={evolution.loading}>
           <IconRefresh size={15} stroke={1.7} />
@@ -73,6 +73,7 @@ export default function EvolutionPanel() {
       </div>
 
       {evolution.message && <div className="evo-message">{evolution.message}</div>}
+      <p className="evo-notice">Prompt 变更会在下一次主脑初始化时生效。</p>
 
       <div className="evo-reflection">
         <div className="evo-mini-head">
@@ -113,10 +114,10 @@ export default function EvolutionPanel() {
                 <span>{statusLabel(proposal.status)} · {formatTime(proposal.at)}</span>
                 {proposal.status === 'pending' && (
                   <div className="evo-proposal-actions">
-                    <button className="mini-btn" onClick={() => evolution.reject(proposal.id)} aria-label="拒绝提案" title="拒绝提案">
+                    <button className="mini-btn" onClick={() => evolution.reject(proposal.id)} aria-label="拒绝提案" title="拒绝提案" disabled={evolution.actingId === proposal.id}>
                       <IconX size={13} stroke={1.9} />
                     </button>
-                    <button className="mini-btn mini-btn--accent" onClick={() => evolution.apply(proposal.id)} aria-label="应用提案" title="应用提案">
+                    <button className="mini-btn mini-btn--accent" onClick={() => evolution.apply(proposal.id)} aria-label="应用提案" title="应用提案" disabled={evolution.actingId === proposal.id}>
                       <IconCheck size={13} stroke={1.9} />
                     </button>
                   </div>

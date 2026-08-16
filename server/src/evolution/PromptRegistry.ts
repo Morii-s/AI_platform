@@ -111,7 +111,11 @@ export class PromptRegistry {
     const target = version || versions[0];
     if (!target) throw new Error('没有可回滚的主脑 prompt 版本');
     const targetPath = path.join(this.versionsDir, target);
-    if (!targetPath.startsWith(this.versionsDir)) throw new Error('非法版本路径');
+    const relativeTarget = path.relative(this.versionsDir, targetPath);
+    if (!relativeTarget || relativeTarget.startsWith('..') || path.isAbsolute(relativeTarget) || !target.endsWith('.md')) {
+      throw new Error('非法版本路径');
+    }
+    if (!(await exists(targetPath))) throw new Error('主脑 prompt 版本不存在');
     await this.backupMainPrompt();
     await fs.copyFile(targetPath, this.mainPromptFile);
     return target;

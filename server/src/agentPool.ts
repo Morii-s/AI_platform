@@ -18,6 +18,7 @@ export interface PoolTaskRequest {
   agent: PoolAgentConfig;
   prompt: string;
   timeoutMs?: number;
+  permissionLevel?: string;
 }
 
 interface RunningEntry {
@@ -56,6 +57,7 @@ export class AgentPool {
           POOL_AGENT_JSON: JSON.stringify(req.agent),
           POOL_PROMPT: req.prompt,
           POOL_TIMEOUT_MS: String(req.timeoutMs || 600_000),
+          POOL_PERMISSION_LEVEL: req.permissionLevel || 'Ask',
         },
         stdio: ['ignore', 'pipe', 'pipe'],
       });

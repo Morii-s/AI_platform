@@ -46,7 +46,7 @@ export class CoreAdapter implements SessionAdapter {
       name: 'dev-agent',
       description: '负责代码检索、重构与工程实现',
       model: 'main',
-      tools: '*',
+      tools: ['search_files', 'search_content', 'view_file', 'write_file', 'run_shell'],
       locate: 'project',
       prompt: '你是研发 Agent。专注代码检索、模块分析、重构和工程实现。只做被分配的任务，完成后给出简洁报告。',
     });

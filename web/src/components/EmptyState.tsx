@@ -1,4 +1,4 @@
-import { IconBrain, IconChartBar, IconFileText } from '@tabler/icons-react';
+import { IconArrowUpRight, IconBrain, IconChartBar, IconFileText } from '@tabler/icons-react';
 
 interface EmptyStateProps {
   onPick: (prompt: string) => void;
@@ -28,29 +28,46 @@ const SUGGESTIONS = [
 export default function EmptyState({ onPick }: EmptyStateProps) {
   return (
     <div className="empty-state">
-      <div className="empty-brand">
-        <span className="brand-mark brand-mark--large" aria-hidden="true">S</span>
-        <span className="empty-brand-dot" aria-hidden="true" />
+      <div className="empty-stage">
+        <div className="empty-copy">
+          <div className="empty-index">WORKSPACE // 01</div>
+          <h1 className="empty-title">把复杂目标<br /><em>交给系统。</em></h1>
+          <p className="empty-sub">从一句指令开始。主脑会拆解目标、调度执行单元，并将过程保留在当前会话。</p>
+        </div>
+        <div className="system-schematic" aria-hidden="true">
+          <span className="schematic-kicker">ORCHESTRATION MAP</span>
+          <span className="schematic-label schematic-label--north">INPUT</span>
+          <span className="schematic-label schematic-label--east">OUTPUT</span>
+          <div className="schematic-core"><span>J</span><i /></div>
+          <div className="schematic-path schematic-path--one" />
+          <div className="schematic-path schematic-path--two" />
+          <div className="schematic-node schematic-node--one">01</div>
+          <div className="schematic-node schematic-node--two">02</div>
+          <div className="schematic-node schematic-node--three">03</div>
+          <span className="schematic-foot">3 UNITS / READY</span>
+        </div>
       </div>
-      <h1 className="empty-title">一个窗口，调度所有 Agent</h1>
-      <p className="empty-sub">
-        向主脑描述任务，它会自动拆解意图，派发给对应的业务 Agent，再汇总结果返回给你。
-      </p>
+      <div className="command-list-head">
+        <span>推荐路由</span>
+        <span>SELECT A STARTING POINT</span>
+      </div>
       <div className="suggestion-list">
-        {SUGGESTIONS.map(item => {
+        {SUGGESTIONS.map((item, index) => {
           const Icon = item.icon;
           return (
             <button className="suggestion" key={item.title} onClick={() => onPick(item.prompt)}>
+              <span className="suggestion-index">0{index + 1}</span>
               <span className="suggestion-icon"><Icon size={17} stroke={1.6} /></span>
               <span className="suggestion-text">
                 <span className="suggestion-title">{item.title}</span>
                 <span className="suggestion-desc">{item.desc}</span>
               </span>
+              <IconArrowUpRight className="suggestion-arrow" size={16} stroke={1.7} />
             </button>
           );
         })}
       </div>
-      <div className="empty-foot">演示模式 · 无需模型密钥即可体验完整调度流</div>
+      <div className="empty-foot"><span className="live-mark" aria-hidden="true" />本地工作区已就绪。也可以直接在下方输入任务。</div>
     </div>
   );
 }

@@ -61,8 +61,8 @@ export default function Sidebar({ open, agents, status, processing, mode, onClos
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">S</span>
           <div>
-            <div className="brand-name">Jarvis 中台</div>
-            <div className="brand-sub">AI Platform Console</div>
+            <div className="brand-name">JARVIS</div>
+            <div className="brand-sub">Personal agent system</div>
           </div>
         </div>
         <button className="icon-btn sidebar-close" onClick={onClose} aria-label="关闭侧栏">
@@ -113,7 +113,7 @@ export default function Sidebar({ open, agents, status, processing, mode, onClos
         </div>
 
         <div className="section">
-          <div className="section-title"><span>Agent 编制</span></div>
+          <div className="section-title"><span>执行单元</span></div>
           <div className="agent-list">
             {agents.map(agent => {
               const Icon = agentIcon(agent.id);

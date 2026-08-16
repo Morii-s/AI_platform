@@ -15,6 +15,7 @@ import { EvolutionManager } from './evolution/EvolutionManager.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 18788);
+const HOST = process.env.JARVIS_HOST || '127.0.0.1';
 const USE_CORE = process.env.SEMA_USE_CORE === '1';
 
 let adapter: SessionAdapter = USE_CORE
@@ -37,7 +38,11 @@ function attachAdapter(): void {
 attachAdapter();
 
 const agentPool = new AgentPool();
-const dagScheduler = new DagScheduler(agentPool, process.env.SEMA_WORKING_DIR || process.cwd());
+const dagScheduler = new DagScheduler(
+  agentPool,
+  process.env.SEMA_WORKING_DIR || process.cwd(),
+  () => adapter.getPermissionLevel?.() ?? 'Ask',
+);
 
 async function createCoreAdapter(): Promise<SessionAdapter> {
   try {
@@ -154,14 +159,6 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse(await readBody(req));
       if (!Array.isArray(body.tasks) || body.tasks.length === 0) {
         throw new Error('请至少提供一个 DAG 任务');
-      }
-      const ids = new Set<string>();
-      for (const task of body.tasks) {
-        if (!task.id || !task.agent || !task.prompt) {
-          throw new Error('每个 DAG 任务都需要 id、agent 和 prompt');
-        }
-        if (ids.has(task.id)) throw new Error(`DAG 任务 id 重复: ${task.id}`);
-        ids.add(task.id);
       }
       const run = dagScheduler.submit(String(body.goal || ''), body.tasks);
       json(res, 200, { ok: true, run });
@@ -372,8 +369,8 @@ wss.on('connection', ws => {
   ws.on('close', () => clients.delete(ws));
 });
 
-server.listen(PORT, () => {
-  console.log(`[jarvis] gateway http://localhost:${PORT}  ws://localhost:${PORT}/ws`);
+server.listen(PORT, HOST, () => {
+  console.log(`[jarvis] gateway http://${HOST}:${PORT}  ws://${HOST}:${PORT}/ws`);
   console.log(`[jarvis] mode=${adapter.mode === 'core' ? 'sema-core' : 'demo'}`);
 });
 

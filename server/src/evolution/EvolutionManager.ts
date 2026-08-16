@@ -37,6 +37,7 @@ function includesAny(text: string, words: string[]): boolean {
 }
 
 export class EvolutionManager {
+  private mutationQueue: Promise<void> = Promise.resolve();
   constructor(
     private readonly store = new EventStore(),
     private readonly prompts: PromptRegistry = getPromptRegistry(),
@@ -63,6 +64,10 @@ export class EvolutionManager {
   }
 
   async runReflection(): Promise<{ reflection: EvolutionReflection; proposals: EvolutionProposal[] }> {
+    return this.enqueueMutation(() => this.runReflectionInternal());
+  }
+
+  private async runReflectionInternal(): Promise<{ reflection: EvolutionReflection; proposals: EvolutionProposal[] }> {
     const events = await this.store.listEvents(240);
     const existing = await this.store.listProposals(200);
     const latest = events[events.length - 1];
@@ -78,12 +83,13 @@ export class EvolutionManager {
     const proposals: EvolutionProposal[] = [];
 
     const addProposal = (proposal: Omit<EvolutionProposal, 'id' | 'at' | 'status'>) => {
-      const alreadyPending = existing.some(item =>
-        item.status === 'pending' &&
+      const alreadyRecorded = existing.some(item =>
+        item.status !== 'rejected' &&
         item.target === proposal.target &&
-        item.title === proposal.title
+        item.title === proposal.title &&
+        item.patch.append === proposal.patch.append
       ) || proposals.some(item => item.target === proposal.target && item.title === proposal.title);
-      if (alreadyPending) return;
+      if (alreadyRecorded) return;
       proposals.push({
         ...proposal,
         id: 'evo-' + randomUUID(),
@@ -194,6 +200,10 @@ export class EvolutionManager {
   }
 
   async applyProposal(id: string): Promise<EvolutionProposal> {
+    return this.enqueueMutation(() => this.applyProposalInternal(id));
+  }
+
+  private async applyProposalInternal(id: string): Promise<EvolutionProposal> {
     const proposals = await this.store.listProposals(1000);
     const proposal = proposals.find(item => item.id === id);
     if (!proposal) throw new Error('进化提案不存在');
@@ -211,6 +221,10 @@ export class EvolutionManager {
   }
 
   async rejectProposal(id: string): Promise<EvolutionProposal> {
+    return this.enqueueMutation(() => this.rejectProposalInternal(id));
+  }
+
+  private async rejectProposalInternal(id: string): Promise<EvolutionProposal> {
     const proposals = await this.store.listProposals(1000);
     const proposal = proposals.find(item => item.id === id);
     if (!proposal) throw new Error('进化提案不存在');
@@ -219,8 +233,7 @@ export class EvolutionManager {
   }
 
   async rollbackPrompt(version?: string): Promise<{ version: string }> {
-    const restored = await this.prompts.rollbackMainPrompt(version);
-    return { version: restored };
+    return this.enqueueMutation(async () => ({ version: await this.prompts.rollbackMainPrompt(version) }));
   }
 
   private async record(source: 'client' | 'server', type: string, payload: unknown, sessionId: string): Promise<void> {
@@ -236,5 +249,11 @@ export class EvolutionManager {
     } catch (error) {
       console.error('[evolution] 事件记录失败:', error);
     }
+  }
+
+  private enqueueMutation<T>(operation: () => Promise<T>): Promise<T> {
+    const result = this.mutationQueue.then(operation, operation);
+    this.mutationQueue = result.then(() => undefined, () => undefined);
+    return result;
   }
 }

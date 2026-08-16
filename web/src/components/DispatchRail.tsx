@@ -70,10 +70,10 @@ export default function DispatchRail({ open, agents, activities, processing, onC
     <aside className={`dispatch-rail${open ? ' is-open' : ''}`} aria-label="调度台">
       <div className="rail-head">
         <div>
-          <div className="rail-title">调度台</div>
+          <div className="rail-title">运行监察</div>
           <div className="rail-sub">
             <span className={`rail-state${processing ? ' is-active' : ''}`}>{processing ? '处理中' : '空闲'}</span>
-            <span>主脑实时派发</span>
+            <span>实时执行流</span>
           </div>
         </div>
         <button className="icon-btn" onClick={onClose} aria-label="关闭调度台">
